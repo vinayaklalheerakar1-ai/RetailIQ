@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailIQ | Demand Intelligence</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>Retail<span>IQ</span></h2>
+            <p>Demand Intelligence</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="active">Dashboard</a>
+            <a href="#forecastSection">Demand Forecasting</a>
+            <a href="#fourteenDaySection">14-Day Forecast</a>
+            <a href="#analyticsSection">Analytics</a>
+            <a href="#modelSection">Model Performance</a>
+            <a href="#historySection">Prediction History</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Retail Demand Forecasting System</p>
+            <small>Machine Learning + MySQL</small>
+        </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <header class="topbar">
+            <div>
+                <h1>Retail Demand Dashboard</h1>
+                <p>Forecast demand and optimize inventory decisions.</p>
+            </div>
+
+            <div class="header-actions">
+                <span class="live-label" id="apiStatus">
+                    Checking API...
+                </span>
+                <button type="button" id="refreshButton">
+                    Refresh Dashboard
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI CARDS -->
+        <section class="kpi-grid">
+            <div class="stat-card">
+                <p>Total Predictions</p>
+                <h2 id="totalPredictions">0</h2>
+                <small>Saved predictions</small>
+            </div>
+
+            <div class="stat-card">
+                <p>Average Demand</p>
+                <h2 id="averageDemand">0</h2>
+                <small>Average predicted units</small>
+            </div>
+
+            <div class="stat-card">
+                <p>High Risk Count</p>
+                <h2 id="highRiskCount">0</h2>
+                <small>Inventory risk alerts</small>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Recommended Orders</p>
+                <h2 id="totalRecommendedOrders">0</h2>
+                <small>Units recommended</small>
+            </div>
+        </section>
+
+        <!-- SINGLE-DAY FORECAST -->
+        <section class="content-section" id="forecastSection">
+            <div class="section-heading">
+                <h2>Demand Forecasting</h2>
+                <p>Generate individual demand predictions.</p>
+            </div>
+
+            <div class="panel">
+                <form id="predictionForm">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="storeSelect">Select Store</label>
+                            <select id="storeSelect" required>
+                                <option value="">Select Store</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productSelect">Select Product</label>
+                            <select id="productSelect" required>
+                                <option value="">Select Product</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="forecastDateInput">Forecast Date</label>
+                            <input type="date"
+                                   id="forecastDateInput"
+                                   name="forecast_date">
+                            <small>Select a date after the latest historical date.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="unitPrice">Unit Price</label>
+                            <input type="number"
+                                   id="unitPrice"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="Enter unit price"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="promotion">Promotion</label>
+                            <select id="promotion">
+                                <option value="0">No Promotion</option>
+                                <option value="1">Promotion Active</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="holiday">Holiday</label>
+                            <select id="holiday">
+                                <option value="0">Regular Day</option>
+                                <option value="1">Holiday</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="predictButton">
+                        Generate Forecast
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- SINGLE-DAY RESULTS -->
+        <section class="content-section">
+            <div class="section-heading">
+                <h2>Forecast Results</h2>
+                <p>Individual demand prediction and inventory recommendations.</p>
+            </div>
+
+            <div id="predictionResult" class="panel hidden">
+                <div class="result-grid">
+
+                    <div class="result-card">
+                        <p>Predicted Demand</p>
+                        <h2 id="predictedDemand">--</h2>
+                        <small>Units</small>
+                    </div>
+
+                    <div class="result-card">
+                        <p>Forecast Date</p>
+                        <h2 id="forecastDate">--</h2>
+                    </div>
+
+                    <div class="result-card">
+                        <p>Stock On Hand</p>
+                        <h2 id="stockOnHand">--</h2>
+                    </div>
+
+                    <div class="result-card">
+                        <p>On Order Units</p>
+                        <h2 id="onOrderUnits">--</h2>
+                    </div>
+
+                    <div class="result-card">
+                        <p>Recommended Order</p>
+                        <h2 id="recommendedOrder">--</h2>
+                    </div>
+
+                    <div class="result-card">
+                        <p>Delivery Days</p>
+                        <h2 id="deliveryDays">--</h2>
+                    </div>
+
+                    <div class="result-card">
+                        <p>Inventory Status</p>
+                        <h2 id="inventoryStatus">--</h2>
+                    </div>
+
+                    <div class="result-card">
+                        <p>Stockout Risk</p>
+                        <h2 id="stockoutRisk">--</h2>
+                    </div>
+                </div>
+
+                <div class="inventory-analysis">
+                    <h3>Inventory Analysis</h3>
+
+                    <div class="analysis-card">
+                        <h4>Inventory Decision Support</h4>
+                        <p>
+                            Use the generated forecast to evaluate available stock,
+                            pending orders and recommended replenishment quantities.
+                        </p>
+                    </div>
+
+                    <div class="analysis-card">
+                        <h4>Risk Interpretation</h4>
+                        <p>
+                            Review the stockout risk and inventory status returned
+                            by the forecasting API before making replenishment decisions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW: 14-DAY FORECAST -->
+        <section class="content-section" id="fourteenDaySection">
+
+            <div class="section-heading">
+                <h2>14-Day Demand Forecast</h2>
+                <p>
+                    Generate sequential daily demand predictions for the next
+                    14 days using recursive forecasting.
+                </p>
+            </div>
+
+            <div class="panel">
+
+                <form id="fourteenDayForm">
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="fourteenStoreSelect">Select Store</label>
+                            <select id="fourteenStoreSelect" required>
+                                <option value="">Select Store</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fourteenProductSelect">Select Product</label>
+                            <select id="fourteenProductSelect" required>
+                                <option value="">Select Product</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="fourteenStartDate">Forecast Start Date</label>
+                            <input type="date"
+                                   id="fourteenStartDate"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fourteenUnitPrice">Unit Price</label>
+                            <input type="number"
+                                   id="fourteenUnitPrice"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="Enter unit price"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="fourteenPromotion">Promotion</label>
+                            <select id="fourteenPromotion">
+                                <option value="0">No Promotion</option>
+                                <option value="1">Promotion Active</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fourteenHoliday">Holiday</label>
+                            <select id="fourteenHoliday">
+                                <option value="0">Regular Day</option>
+                                <option value="1">Holiday</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" id="fourteenPredictButton">
+                        Generate 14-Day Forecast
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- 14-DAY RESULTS -->
+            <div id="fourteenDayResults" class="hidden">
+
+                <div class="kpi-grid">
+
+                    <div class="stat-card">
+                        <p>Total Forecast Demand</p>
+                        <h2 id="fourteenTotalDemand">--</h2>
+                        <small>Units across 14 days</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Average Daily Demand</p>
+                        <h2 id="fourteenAverageDemand">--</h2>
+                        <small>Units per day</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Highest Demand</p>
+                        <h2 id="fourteenHighestDemand">--</h2>
+                        <small>Highest predicted daily units</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Lowest Demand</p>
+                        <h2 id="fourteenLowestDemand">--</h2>
+                        <small>Lowest predicted daily units</small>
+                    </div>
+
+                </div>
+
+                <div class="panel">
+                    <h3>14-Day Demand Trend</h3>
+
+                    <div class="chart-container">
+                        <canvas id="fourteenDayChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Daily Forecast Details</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Forecast Date</th>
+                                    <th>Predicted Units</th>
+                                    <th>Stock On Hand</th>
+                                    <th>Recommended Order</th>
+                                    <th>Inventory Status</th>
+                                    <th>Stockout Risk</th>
+                                    <th>Prediction ID</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="fourteenDayTableBody">
+                                <tr>
+                                    <td colspan="8">
+                                        Generate a 14-day forecast to see results.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Forecast Interpretation</h3>
+                    <p id="fourteenDaySummary">
+                        Your forecast summary will appear here.
+                    </p>
+                    <small>
+                        These are recursive model predictions, not verified actual sales.
+                        Inventory values currently use the latest recorded inventory snapshot.
+                    </small>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- BUSINESS ANALYTICS -->
+        <section class="content-section" id="analyticsSection">
+            <div class="section-heading">
+                <h2>Business Analytics</h2>
+                <p>Analyze demand patterns and prediction trends.</p>
+            </div>
+
+            <div class="panel">
+                <h3>Demand Trend</h3>
+                <div class="chart-container">
+                    <canvas id="demandChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODEL PERFORMANCE -->
+        <section class="content-section" id="modelSection">
+            <div class="section-heading">
+                <h2>Model Performance</h2>
+                <p>Evaluate the forecasting model's performance.</p>
+            </div>
+
+            <div class="kpi-grid">
+
+                <div class="stat-card">
+                    <p>Model Name</p>
+                    <h3 id="modelName">Loading...</h3>
+                </div>
+
+                <div class="stat-card">
+                    <p>MAE</p>
+                    <h2 id="modelMAE">--</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>RMSE</p>
+                    <h2 id="modelRMSE">--</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>R² Score</p>
+                    <h2 id="modelR2">--</h2>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PREDICTION HISTORY -->
+        <section class="content-section" id="historySection">
+            <div class="section-heading">
+                <h2>Prediction History</h2>
+                <p>Review and export previously generated predictions.</p>
+            </div>
+
+            <div class="panel">
+
+                <div class="history-controls">
+
+                    <input type="text"
+                           id="historySearch"
+                           placeholder="Search predictions...">
+
+                    <select id="riskFilter">
+                        <option value="all">All Risk Levels</option>
+                        <option value="High">High Risk</option>
+                        <option value="Medium">Medium Risk</option>
+                        <option value="Low">Low Risk</option>
+                    </select>
+
+                    <button type="button" id="exportCSV">
+                        Export CSV
+                    </button>
+
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Prediction ID</th>
+                                <th>Store</th>
+                                <th>Product</th>
+                                <th>Forecast Date</th>
+                                <th>Predicted Units</th>
+                                <th>Recommended Order</th>
+                                <th>Inventory Status</th>
+                                <th>Stockout Risk</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td colspan="8">
+                                    Loading prediction history...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="main-footer">
+            <p>
+                RetailIQ - Retail Demand Forecasting and Inventory Management System
+            </p>
+            <small>
+                Powered by Python, FastAPI, Machine Learning and MySQL
+            </small>
+        </footer>
+
+    </main>
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

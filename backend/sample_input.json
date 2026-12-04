@@ -1,0 +1,20 @@
+{
+    "UnitPrice": 484.68,
+    "Promotion": 0,
+    "Holiday": 0,
+    "Day": 31,
+    "Month": 3,
+    "DayOfWeek": 4,
+    "DayOfYear": 90,
+    "IsWeekend": 0,
+    "Sales_Lag_1": 76.0,
+    "Sales_Lag_7": 82.0,
+    "Sales_Lag_14": 78.0,
+    "Rolling_Mean_7": 83.71428571428571,
+    "Rolling_Mean_28": 92.96428571428571,
+    "Rolling_Std_7": 10.873734190152728,
+    "StoreID": "1",
+    "ProductID": "1",
+    "StoreCity": "Hyderabad",
+    "Category": "Grocery"
+}
