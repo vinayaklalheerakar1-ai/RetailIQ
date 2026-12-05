@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+joblib
+scikit-learn==1.9.0
+mysql-connector-python
+python-dotenv
+pydantic
