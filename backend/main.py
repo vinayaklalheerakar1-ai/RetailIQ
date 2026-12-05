@@ -11,6 +11,7 @@ import mysql.connector
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -74,6 +75,13 @@ app = FastAPI(
     title="Retail Demand Forecasting and Inventory Management API",
     description="ML-powered retail demand forecasting and inventory management",
     version="5.1.0"
+    app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 )
 
 app.mount(
