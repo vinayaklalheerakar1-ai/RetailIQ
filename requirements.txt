@@ -1,8 +1,10 @@
+
 fastapi
-uvicorn
-pandas
-joblib
-scikit-learn==1.9.0
-mysql-connector-python
-python-dotenv
+uvicorn[standard]
 pydantic
+python-dotenv
+mysql-connector-python
+pandas
+numpy
+scikit-learn==1.9.0
+joblib

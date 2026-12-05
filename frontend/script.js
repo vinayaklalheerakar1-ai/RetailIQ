@@ -1,5 +1,5 @@
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://retailiq-production-9486c141.up.railway.app";
 
 let predictionHistory = [];
 let demandChart = null;
