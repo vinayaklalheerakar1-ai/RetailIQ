@@ -70,20 +70,19 @@ required_features = model_bundle["features"]
 
 if not FRONTEND_DIR.exists():
     raise FileNotFoundError(f"Frontend folder not found: {FRONTEND_DIR}")
-
 app = FastAPI(
     title="Retail Demand Forecasting and Inventory Management API",
     description="ML-powered retail demand forecasting and inventory management",
     version="5.1.0"
-    app.add_middleware(
+)
+
+app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://retailiq-frontend-ten.vercel.app"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-)
-
 app.mount(
     "/static",
     StaticFiles(directory=str(FRONTEND_DIR)),
